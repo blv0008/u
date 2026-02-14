@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>💖 Valentine - 2 Game Berbeda 💖</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(145deg, #ffd9e6, #ffb3c6, #ffa5b9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+    }
+
+    /* background hati */
+    body::before {
+      content: "❤️";
+      font-size: 25vw;
+      color: rgba(255, 255, 255, 0.1);
+      position: absolute;
+      top: 5%;
+      left: -5%;
+      transform: rotate(-20deg);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 750px;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(12px);
+      border-radius: 60px;
+      box-shadow: 0 25px 40px rgba(245, 120, 160, 0.35);
+      padding: 30px 25px;
+      position: relative;
+      z-index: 10;
+      border: 2px solid white;
+    }
+
+    .ribbon {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 140px;
+      height: 40px;
+      background: #ff80a5;
+      border-radius: 40px 40px 20px 20px;
+      box-shadow: 0 6px 0 #b2436b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 1.2rem;
+      border: 2px solid white;
+    }
+
+    .header-icon {
+      text-align: center;
+      font-size: 4rem;
+      margin-top: 10px;
+      animation: beat 1.5s infinite;
+    }
+
+    @keyframes beat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.1); }
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2.5rem;
+      background: linear-gradient(135deg, #ac2f5c, #ff4d7a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .sub {
+      text-align: center;
+      font-size: 1.3rem;
+      color: #972b52;
+      background: rgba(255, 220, 235, 0.7);
+      display: inline-block;
+      padding: 8px 30px;
+      border-radius: 60px;
+      margin: 0 auto 20px;
+      width: fit-content;
+      border: 2px solid white;
+    }
+
+    /* navigasi */
+    .page-nav {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin: 25px 0;
+    }
+
+    .nav-btn {
+      background: #ffb0ca;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 50px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #611f37;
+      box-shadow: 0 6px 0 #a13e5e;
+      cursor: pointer;
+      border: 2px solid white;
+      transition: 0.1s;
+    }
+
+    .nav-btn.active {
+      background: #ff80a5;
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #a13e5e;
+    }
+
+    .nav-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #a13e5e;
+    }
+
+    /* halaman */
+    .page {
+      display: none;
+    }
+
+    .page.active-page {
+      display: block;
+    }
+
+    /* game area */
+    .game-area {
+      background: rgba(255, 230, 240, 0.8);
+      border-radius: 50px;
+      padding: 20px;
+      border: 3px solid white;
+      margin-bottom: 20px;
+    }
+
+    .game-header {
+      display: flex;
+      justify-content: space-between;
+      background: white;
+      padding: 12px 25px;
+      border-radius: 40px;
+      margin-bottom: 20px;
+      box-shadow: 0 5px 0 #d46b8d;
+    }
+
+    .score-box, .timer-box {
+      font-size: 1.5rem;
+      font-weight: 700;
+      padding: 5px 20px;
+      border-radius: 40px;
+    }
+
+    .score-box {
+      background: #ff99bb;
+      color: #4d1e30;
+      border: 2px solid white;
+    }
+
+    .timer-box {
+      background: #ffe0f0;
+      color: #a52d62;
+      border: 2px solid white;
+    }
+
+    /* canvas */
+    .game-canvas-container {
+      width: 100%;
+      height: 220px;
+      background: rgba(255, 210, 225, 0.7);
+      border-radius: 40px;
+      border: 4px dashed #ff80a5;
+      overflow: hidden;
+      cursor: pointer;
+      margin-bottom: 15px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .game-controls {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+    }
+
+    .game-btn {
+      background: #ffa7c4;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 40px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #611f37;
+      box-shadow: 0 6px 0 #a54265;
+      cursor: pointer;
+      border: 2px solid white;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .game-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #a54265;
+    }
+
+    /* game tebak angka */
+    .guess-game-container {
+      background: rgba(255, 240, 245, 0.9);
+      border-radius: 40px;
+      padding: 25px;
+      text-align: center;
+      border: 3px solid white;
+    }
+
+    .guess-title {
+      font-size: 1.8rem;
+      color: #a52d62;
+      margin-bottom: 20px;
+    }
+
+    .guess-hint {
+      font-size: 1.6rem;
+      min-height: 80px;
+      background: white;
+      border-radius: 50px;
+      padding: 15px;
+      margin-bottom: 20px;
+      border: 2px dashed #ff80a5;
+    }
+
+    .guess-input {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .guess-field {
+      background: white;
+      border: 3px solid #ff80a5;
+      border-radius: 50px;
+      padding: 12px 20px;
+      font-size: 1.5rem;
+      width: 120px;
+      text-align: center;
+      color: #611f37;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .guess-btn {
+      background: #ff99bb;
+      border: none;
+      padding: 12px 35px;
+      border-radius: 50px;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #5e1e38;
+      box-shadow: 0 6px 0 #b3436b;
+      cursor: pointer;
+      border: 2px solid white;
+    }
+
+    .guess-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #b3436b;
+    }
+
+    .guess-score {
+      font-size: 1.5rem;
+      background: #ffe0f0;
+      padding: 10px 30px;
+      border-radius: 50px;
+      display: inline-block;
+      border: 2px solid white;
+    }
+
+    /* foto galeri (hanya di halaman 1) */
+    .photo-gallery {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin: 20px 0;
+    }
+
+    .photo {
+      width: 70px;
+      height: 70px;
+      border-radius: 35% 65% 70% 30%;
+      background: linear-gradient(145deg, #ffb7c5, #ff90af);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      box-shadow: 0 10px 0 #cb5b81;
+      border: 3px solid white;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .photo:hover {
+      transform: scale(1.1);
+    }
+
+    /* kotak pesan halaman 1 */
+    .message-box {
+      background: rgba(255, 245, 250, 0.9);
+      border-radius: 50px;
+      padding: 20px;
+      margin: 20px 0;
+      border: 2px solid white;
+      box-shadow: inset 0 2px 5px #ffbfd5;
+    }
+
+    .message-box p {
+      font-size: 1.2rem;
+      color: #611f37;
+      text-align: center;
+    }
+
+    .signature {
+      display: block;
+      margin-top: 15px;
+      font-size: 1.5rem;
+      background: linear-gradient(145deg, #f26496, #b3426b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* tombol interaksi */
+    .button-wrapper {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin: 15px 0;
+    }
+
+    .btn {
+      background: #ff99bb;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 50px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #5e1e38;
+      box-shadow: 0 6px 0 #b3436b;
+      cursor: pointer;
+      border: 2px solid white;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #b3436b;
+    }
+
+    /* musik */
+    .music-control {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      margin: 20px 0 10px;
+    }
+
+    .music-btn {
+      background: #ffa5c0;
+      border: none;
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+      font-size: 1.8rem;
+      color: #5e1e38;
+      box-shadow: 0 6px 0 #b3436b;
+      cursor: pointer;
+      border: 2px solid white;
+    }
+
+    .music-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #b3436b;
+    }
+
+    .music-status {
+      background: white;
+      padding: 8px 25px;
+      border-radius: 50px;
+      color: #a52d5a;
+      font-weight: 600;
+      border: 2px solid white;
+    }
+
+    /* pesan spesial */
+    .special-msg {
+      text-align: center;
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: #a12d57;
+      background: rgba(255, 240, 245, 0.9);
+      padding: 15px;
+      border-radius: 50px;
+      margin: 15px 0;
+      border: 2px dashed #ff80a5;
+      transition: 0.3s;
+    }
+
+    .special-msg.hidden {
+      display: none;
+    }
+
+    .footer-note {
+      text-align: center;
+      color: #b3456b;
+      font-size: 1rem;
+      background: rgba(255, 255, 255, 0.5);
+      padding: 8px 20px;
+      border-radius: 100px;
+      width: fit-content;
+      margin: 15px auto 0;
+    }
+
+    /* floating hearts */
+    .floating-hearts {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .heart-float {
+      position: absolute;
+      color: rgba(255, 100, 150, 0.4);
+      animation: float 6s linear infinite;
+      bottom: -10%;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0) rotate(0deg); }
+      100% { transform: translateY(-120vh) rotate(360deg); }
+    }
+
+    @media (max-width: 500px) {
+      h1 { font-size: 2rem; }
+      .nav-btn { padding: 10px 20px; font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating hearts background -->
+  <div class="floating-hearts" id="floatingHearts"></div>
+
+  <!-- Musik -->
+  <audio id="bgMusic" loop>
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Kartu utama -->
+  <div class="card">
+    <div class="ribbon">💘 14 Feb 💘</div>
+    
+    <div class="header-icon">🥰💞</div>
+    <h1>Happy Valentine's Day</h1>
+    <div class="sub">for someone special ✨</div>
+
+    <!-- Navigasi 2 halaman -->
+    <div class="page-nav">
+      <button class="nav-btn active" id="navPage1"><i class="fas fa-heart"></i> Halaman 1</button>
+      <button class="nav-btn" id="navPage2"><i class="fas fa-gamepad"></i> Halaman 2</button>
+    </div>
+
+    <!-- HALAMAN 1: Ucapan + Game Whack-a-Heart -->
+    <div class="page active-page" id="page1">
+      <!-- Game 1: Whack-a-Heart -->
+      <div class="game-area">
+        <div class="game-header">
+          <div class="score-box" id="score1">❤️ 0</div>
+          <div class="timer-box" id="timer1">⏳ 30s</div>
+        </div>
+        <div class="game-canvas-container">
+          <canvas id="gameCanvas1" width="700" height="220"></canvas>
+        </div>
+        <div class="game-controls">
+          <button class="game-btn" id="startGame1"><i class="fas fa-play"></i> Mulai</button>
+          <button class="game-btn" id="resetGame1"><i class="fas fa-redo-alt"></i> Reset</button>
+        </div>
+        <p style="text-align:center; margin-top:10px; color:#972b52;">❤️ Klik hati yang muncul sebelum hilang!</p>
+      </div>
+
+      <!-- Galeri foto -->
+      <div class="photo-gallery">
+        <div class="photo">🐻‍❄️</div>
+        <div class="photo">🌸</div>
+        <div class="photo">💌</div>
+        <div class="photo">🍫</div>
+      </div>
+
+      <!-- Pesan ucapan -->
+      <div class="message-box" id="messageBox1">
+        <p>
+          <i class="fas fa-heart" style="color:#ff3d6c;"></i> 
+          for u sayangg,
+          <i class="fas fa-heart" style="color:#ff3d6c;"></i> <br>
+          “tiap detik itu waktu berhaga buat ngobrol sama kamu.”
+          <span class="signature">form pacarmuu yang cantikk ❤️</span>
+        </p>
+      </div>
+
+      <!-- Tombol interaksi -->
+      <div class="button-wrapper">
+        <button class="btn" id="surpriseBtn1"><i class="fas fa-gift"></i> Kejutan!</button>
+        <button class="btn" id="moreLoveBtn1"><i class="fas fa-heart"></i> Tambah cinta</button>
+      </div>
+    </div>
+
+    <!-- HALAMAN 2: GAME SAJA - Tebak Angka -->
+    <div class="page" id="page2">
+      <div class="game-area">
+        <div class="game-header">
+          <div class="score-box" id="score2">🎯 0</div>
+          <div class="timer-box" id="timer2">⏳ 30s</div>
+        </div>
+        
+        <!-- Game Tebak Angka -->
+        <div class="guess-game-container">
+          <div class="guess-title">💝 Tebak Angka Cinta 💝</div>
+          <div class="guess-hint" id="guessHint">Masukkan angka 1-10</div>
+          <div class="guess-input">
+            <input type="number" id="guessInput" class="guess-field" min="1" max="10" value="5" disabled>
+            <button class="guess-btn" id="guessBtn" disabled>Tebak!</button>
+          </div>
+          <div class="guess-score" id="guessScoreDisplay">Skor: 0</div>
+        </div>
+
+        <div class="game-controls" style="margin-top:20px;">
+          <button class="game-btn" id="startGame2"><i class="fas fa-play"></i> Mulai</button>
+          <button class="game-btn" id="resetGame2"><i class="fas fa-redo-alt"></i> Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pesan spesial (muncul saat game selesai) -->
+    <div id="specialMessageContainer" class="special-msg hidden"></div>
+
+    <!-- Kontrol Musik -->
+    <div class="music-control">
+      <button class="music-btn" id="playBtn"><i class="fas fa-play"></i></button>
+      <button class="music-btn" id="pauseBtn"><i class="fas fa-pause"></i></button>
+      <span class="music-status" id="musicStatus">🔇 Musik mati</span>
+    </div>
+
+    <div class="footer-note">
+      <i class="fas fa-heart"></i> from me to you <i class="fas fa-heart"></i>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ========== FLOATING HEARTS ==========
+      const floatingContainer = document.getElementById('floatingHearts');
+      const emojis = ['❤️', '🧡', '💛', '💚', '💙', '💜', '🩷', '💖', '💗', '🌸'];
+
+      function createHeart() {
+        const heart = document.createElement('div');
+        heart.classList.add('heart-float');
+        heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        heart.style.left = Math.random() * 100 + '%';
+        heart.style.fontSize = (Math.random() * 30 + 20) + 'px';
+        heart.style.animationDuration = (Math.random() * 4 + 4) + 's';
+        floatingContainer.appendChild(heart);
+        setTimeout(() => heart.remove(), 8000);
+      }
+      setInterval(createHeart, 600);
+      for (let i = 0; i < 10; i++) setTimeout(createHeart, i * 200);
+
+      // ========== GAME 1: WHACK-A-HEART ==========
+      const canvas1 = document.getElementById('gameCanvas1');
+      const ctx1 = canvas1.getContext('2d');
+      
+      function resizeCanvas1() {
+        const container = canvas1.parentElement;
+        canvas1.width = container.clientWidth;
+        canvas1.height = container.clientHeight;
+      }
+      resizeCanvas1();
+      window.addEventListener('resize', resizeCanvas1);
+
+      let hearts = [];
+      let score1 = 0;
+      let timeLeft1 = 30;
+      let gameActive1 = false;
+      let gameInterval1, spawnInterval1, animFrame1;
+
+      function updateScore1() {
+        document.getElementById('score1').innerText = `❤️ ${score1}`;
+      }
+
+      function drawGame1() {
+        ctx1.clearRect(0, 0, canvas1.width, canvas1.height);
+        hearts.forEach(h => {
+          ctx1.globalAlpha = h.life / 100;
+          ctx1.font = `${h.size}px Arial, 'Segoe UI Emoji'`;
+          ctx1.textAlign = 'center';
+          ctx1.textBaseline = 'middle';
+          ctx1.fillText(h.emoji, h.x, h.y);
+        });
+        ctx1.globalAlpha = 1;
+      }
+
+      function updateGame1() {
+        if (!gameActive1) return;
+        hearts.forEach(h => h.life -= 2);
+        hearts = hearts.filter(h => h.life > 0);
+        drawGame1();
+        animFrame1 = requestAnimationFrame(updateGame1);
+      }
+
+      function spawnHeart() {
+        if (!gameActive1) return;
+        hearts.push({
+          x: Math.random() * canvas1.width,
+          y: Math.random() * canvas1.height,
+          size: 30 + Math.random() * 30,
+          life: 100,
+          emoji: ['❤️','🧡','💛','💚','💙','💜','🩷','💖'][Math.floor(Math.random()*8)]
+        });
+      }
+
+      function startGame1() {
+        if (gameActive1) return;
+        gameActive1 = true;
+        timeLeft1 = 30;
+        score1 = 0;
+        hearts = [];
+        updateScore1();
+        document.getElementById('timer1').innerText = '⏳ 30s';
+        
+        clearInterval(gameInterval1);
+        gameInterval1 = setInterval(() => {
+          timeLeft1--;
+          document.getElementById('timer1').innerText = `⏳ ${timeLeft1}s`;
+          if (timeLeft1 <= 0) endGame1();
+        }, 1000);
+
+        clearInterval(spawnInterval1);
+        spawnInterval1 = setInterval(spawnHeart, 500);
+        
+        cancelAnimationFrame(animFrame1);
+        updateGame1();
+      }
+
+      function endGame1() {
+        gameActive1 = false;
+        clearInterval(gameInterval1);
+        clearInterval(spawnInterval1);
+        cancelAnimationFrame(animFrame1);
+        ctx1.clearRect(0, 0, canvas1.width, canvas1.height);
+        
+        const msg = document.getElementById('specialMessageContainer');
+        msg.classList.remove('hidden');
+        if (score1 >= 30) msg.innerHTML = `🎉 Game 1: ${score1} poin! Luar biasa! 🌟`;
+        else if (score1 >= 20) msg.innerHTML = `🌸 Game 1: ${score1} poin! Hebat! 💗`;
+        else msg.innerHTML = `💕 Game 1: ${score1} poin. Main lagi yuk! ✨`;
+      }
+
+      function resetGame1() {
+        gameActive1 = false;
+        clearInterval(gameInterval1);
+        clearInterval(spawnInterval1);
+        cancelAnimationFrame(animFrame1);
+        hearts = [];
+        score1 = 0;
+        timeLeft1 = 30;
+        updateScore1();
+        document.getElementById('timer1').innerText = '⏳ 30s';
+        ctx1.clearRect(0, 0, canvas1.width, canvas1.height);
+      }
+
+      canvas1.addEventListener('click', (e) => {
+        if (!gameActive1) return;
+        const rect = canvas1.getBoundingClientRect();
+        const x = (e.clientX - rect.left) * (canvas1.width / rect.width);
+        const y = (e.clientY - rect.top) * (canvas1.height / rect.height);
+        
+        for (let i = hearts.length - 1; i >= 0; i--) {
+          const h = hearts[i];
+          const dist = Math.hypot(x - h.x, y - h.y);
+          if (dist < h.size / 2) {
+            hearts.splice(i, 1);
+            score1++;
+            updateScore1();
+            break;
+          }
+        }
+      });
+
+      document.getElementById('startGame1').addEventListener('click', startGame1);
+      document.getElementById('resetGame1').addEventListener('click', resetGame1);
+
+      // ========== GAME 2: TEBAK ANGKA ==========
+      let secretNumber, score2 = 0, timeLeft2 = 30, gameActive2 = false, gameInterval2;
+      const guessInput = document.getElementById('guessInput');
+      const guessBtn = document.getElementById('guessBtn');
+      const guessHint = document.getElementById('guessHint');
+      
+      function updateScore2() {
+        document.getElementById('score2').innerText = `🎯 ${score2}`;
+        document.getElementById('guessScoreDisplay').innerText = `Skor: ${score2}`;
+      }
+
+      function startGame2() {
+        if (gameActive2) return;
+        gameActive2 = true;
+        timeLeft2 = 30;
+        score2 = 0;
+        secretNumber = Math.floor(Math.random() * 10) + 1;
+        updateScore2();
+        document.getElementById('timer2').innerText = '⏳ 30s';
+        guessHint.innerText = 'Masukkan angka 1-10';
+        guessInput.disabled = false;
+        guessBtn.disabled = false;
+        guessInput.value = 5;
+        
+        clearInterval(gameInterval2);
+        gameInterval2 = setInterval(() => {
+          timeLeft2--;
+          document.getElementById('timer2').innerText = `⏳ ${timeLeft2}s`;
+          if (timeLeft2 <= 0) endGame2();
+        }, 1000);
+      }
+
+      function endGame2() {
+        gameActive2 = false;
+        clearInterval(gameInterval2);
+        guessInput.disabled = true;
+        guessBtn.disabled = true;
+        
+        const msg = document.getElementById('specialMessageContainer');
+        msg.classList.remove('hidden');
+        if (score2 >= 10) msg.innerHTML = `🎉 Game 2: ${score2} tebakan benar! Jenius! 🌟`;
+        else if (score2 >= 5) msg.innerHTML = `🌸 Game 2: ${score2} tebakan benar! Hebat! 💗`;
+        else msg.innerHTML = `💕 Game 2: ${score2} tebakan benar. Coba lagi! ✨`;
+      }
+
+      function resetGame2() {
+        gameActive2 = false;
+        clearInterval(gameInterval2);
+        score2 = 0;
+        timeLeft2 = 30;
+        updateScore2();
+        document.getElementById('timer2').innerText = '⏳ 30s';
+        guessHint.innerText = 'Game di-reset';
+        guessInput.disabled = true;
+        guessBtn.disabled = true;
+      }
+
+      guessBtn.addEventListener('click', () => {
+        if (!gameActive2) return;
+        const guess = parseInt(guessInput.value);
+        if (guess < 1 || guess > 10 || isNaN(guess)) {
+          guessHint.innerText = '❌ Masukkan angka 1-10!';
+          return;
+        }
+        
+        if (guess === secretNumber) {
+          score2++;
+          updateScore2();
+          guessHint.innerText = `✅ BENAR! +1 poin! (angka ${secretNumber})`;
+          secretNumber = Math.floor(Math.random() * 10) + 1;
+        } else if (guess < secretNumber) {
+          guessHint.innerText = `⬆️ Terlalu kecil! (${guess})`;
+        } else {
+          guessHint.innerText = `⬇️ Terlalu besar! (${guess})`;
+        }
+      });
+
+      document.getElementById('startGame2').addEventListener('click', startGame2);
+      document.getElementById('resetGame2').addEventListener('click', resetGame2);
+
+      // ========== NAVIGASI HALAMAN ==========
+      const nav1 = document.getElementById('navPage1');
+      const nav2 = document.getElementById('navPage2');
+      const page1 = document.getElementById('page1');
+      const page2 = document.getElementById('page2');
+
+      nav1.addEventListener('click', () => {
+        nav1.classList.add('active');
+        nav2.classList.remove('active');
+        page1.classList.add('active-page');
+        page2.classList.remove('active-page');
+      });
+
+      nav2.addEventListener('click', () => {
+        nav2.classList.add('active');
+        nav1.classList.remove('active');
+        page2.classList.add('active-page');
+        page1.classList.remove('active-page');
+      });
+
+      // ========== INTERAKSI HALAMAN 1 ==========
+      const surpriseBtn = document.getElementById('surpriseBtn1');
+      const moreLoveBtn = document.getElementById('moreLoveBtn1');
+      const messageBox1 = document.getElementById('messageBox1');
+      const specialMsg = document.getElementById('specialMessageContainer');
+      
+      let loveCount = 0;
+
+      surpriseBtn.addEventListener('click', () => {
+        const messages = [
+          '💖🐻 Makasi sudah hadir, kamu alasan aku tersenyum!',
+          '🐣💘 kamu lucu banget, like a little cupcake! 🧁',
+          '🌸🦊 hari valentine makin manis karena kamu!',
+          '🍓✨ selamat hari kasih sayangg!',
+          '💝🐼 love you till i!'
+        ];
+        specialMsg.innerHTML = messages[Math.floor(Math.random() * messages.length)];
+        specialMsg.classList.remove('hidden');
+        setTimeout(() => specialMsg.classList.add('hidden'), 3000);
+      });
+
+      moreLoveBtn.addEventListener('click', () => {
+        loveCount++;
+        const lines = ['🌸 happy valentine's!', '🐻 sama akuu truss yaa', '🍫 inii coklat buatt kamuu 🍬', '💞 kamu bikin dunia lebih cerah'];
+        const newLine = document.createElement('span');
+        newLine.style.display = 'block';
+        newLine.style.marginTop = '8px';
+        newLine.style.background = '#ffe4f0';
+        newLine.style.padding = '5px';
+        newLine.style.borderRadius = '40px';
+        newLine.innerHTML = '➕ ' + lines[Math.floor(Math.random() * lines.length)];
+        messageBox1.querySelector('p').appendChild(newLine);
+      });
+
+      // ========== MUSIK ==========
+      const music = song.mp3('bgMusic');
+      const playBtn = song.mp3('playBtn');
+      const pauseBtn = song.mp3('pauseBtn');
+      const musicStatus = song.mp3('musicStatus');
+
+      playBtn.addEventListener('click', () => {
+        music.play();
+        musicStatus.innerText = '🎵 Musik nyala';
+      });
+
+      pauseBtn.addEventListener('click', () => {
+        music.pause();
+        musicStatus.innerText = '🔇 Musik mati';
+      });
+    })();
+  </script>
+</body>
+</html>
